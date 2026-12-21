@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" data-i18n="metaDescription" content="Agencia de motos en Monte Grande, Buenos Aires." />
+  <title data-i18n="appTitle">MotoSur · Monte Grande</title>
+  <link rel="stylesheet" href="./assets/css/base.css" />
+  <link rel="stylesheet" href="./assets/css/layout.css" />
+  <link rel="stylesheet" href="./assets/css/components.css" />
+</head>
+<body>
+  <a class="skip-link" href="#contenido" data-i18n="actions.skipToContent">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#contenido">
+        <span class="brand-logo" aria-hidden="true">M</span>
+        <span class="brand-text">
+          <strong data-i18n="brand.name">MotoSur</strong>
+          <small data-i18n="brand.location">Monte Grande, Buenos Aires</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#catalogo" data-i18n="nav.catalog">Catálogo</a>
+        <a href="#local" data-i18n="nav.local">Nuestro local</a>
+        <a href="#formularios" data-i18n="nav.forms">Formularios</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switch" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-btn is-active" data-lang="es" aria-pressed="true">ES</button>
+          <span class="lang-separator" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="btn-auth" class="btn btn-ghost btn-sm" data-i18n="actions.loginTitle">Ingresar</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="hero.eyebrow">Agencia de motos · Monte Grande</p>
+          <h1 data-i18n="hero.title">Tu próxima moto está acá cerca</h1>
+          <p data-i18n="hero.subtitle">Catálogo, stock y atención en nuestro local de Monte Grande. Elegí, consultá y vení a probarla.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#catalogo" data-i18n="hero.cta">Ver catálogo</a>
+            <a class="btn btn-outline" href="#local" data-i18n="hero.ctaLocal">Cómo llegar</a>
+          </div>
+        </div>
+        <div class="hero-card" role="note">
+          <span class="hero-card-icon" aria-hidden="true">🏍️</span>
+          <strong data-i18n="hero.cardTitle">Atención presencial</strong>
+          <p data-i18n="hero.cardText">Lunes a sábado · 10:00 a 18:00<br />Monte Grande, Buenos Aires</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section id="estado-sesion" class="session-bar" aria-live="polite">
+        <span id="session-role" data-i18n="session.anonymous">Sesión: visitante (solo lectura)</span>
+        <span class="session-permissions" id="session-permissions"></span>
+      </section>
+
+      <section class="panel" aria-labelledby="errores-titulo" hidden id="error-panel">
+        <div class="panel-head">
+          <h2 id="errores-titulo" data-i18n="errors.panelTitle">Revisá estos errores</h2>
+          <button type="button" id="btn-cerrar-errores" class="icon-btn" aria-label="Cerrar errores" data-i18n-aria="errors.close">×</button>
+        </div>
+        <ul id="error-list" class="error-list"></ul>
+      </section>
+
+      <section id="catalogo" class="section" aria-labelledby="catalogo-titulo">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" data-i18n="catalog.eyebrow">Stock actualizado</p>
+            <h2 id="catalogo-titulo" data-i18n="catalog.title">Catálogo de motos</h2>
+          </div>
+          <p class="section-hint" data-i18n="catalog.hint">Los datos se guardan en tu navegador (localStorage).</p>
+        </div>
+
+        <div class="toolbar">
+          <label class="field field-inline">
+            <span data-i18n="catalog.search">Buscar modelo</span>
+            <input type="search" id="filtro-busqueda" data-i18n-placeholder="catalog.searchPlaceholder" placeholder="Ej: Titan, YBR..." />
+          </label>
+          <label class="field field-inline">
+            <span data-i18n="catalog.filterStatus">Estado</span>
+            <select id="filtro-estado">
+              <option value="todos" data-i18n="catalog.all">Todos</option>
+              <option value="disponible" data-i18n="status.disponible">Disponible</option>
+              <option value="reservada" data-i18n="status.reservada">Reservada</option>
+              <option value="vendida" data-i18n="status.vendida">Vendida</option>
+            </select>
+          </label>
+          <button type="button" id="btn-recargar" class="btn btn-outline btn-sm" data-i18n="actions.reload">Recargar datos</button>
+        </div>
+
+        <div id="catalogo-grid" class="card-grid" aria-live="polite"></div>
+        <p id="catalogo-vacio" class="empty-state" hidden data-i18n="catalog.empty">No hay motos para los filtros elegidos.</p>
+
+        <div id="panel-gestion" class="panel management-panel" hidden>
+          <div class="panel-head">
+            <h2 id="gestion-titulo" data-i18n="management.title">Gestión de catálogo</h2>
+            <span id="gestion-badge" class="badge badge-role"></span>
+          </div>
+          <form id="form-moto" class="form-grid" novalidate>
+            <input type="hidden" id="moto-id" name="id" />
+            <label class="field">
+              <span data-i18n="moto.model">Modelo</span>
+              <input type="text" id="moto-modelo" name="modelo" required minlength="2" maxlength="60" data-i18n-placeholder="moto.modelPlaceholder" placeholder="Ej: Yamaha YBR 125" />
+              <small class="field-error" data-error-for="modelo"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="moto.cc">Cilindrada (cc)</span>
+              <input type="number" id="moto-cilindrada" name="cilindrada" required min="50" max="1200" step="1" />
+              <small class="field-error" data-error-for="cilindrada"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="moto.price">Precio (ARS)</span>
+              <input type="number" id="moto-precio" name="precio" required min="1" step="1" />
+              <small class="field-error" data-error-for="precio"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="moto.stock">Stock</span>
+              <input type="number" id="moto-stock" name="stock" required min="0" step="1" />
+              <small class="field-error" data-error-for="stock"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="moto.status">Estado</span>
+              <select id="moto-estado" name="estado" required>
+                <option value="disponible" data-i18n="status.disponible">Disponible</option>
+                <option value="reservada" data-i18n="status.reservada">Reservada</option>
+                <option value="vendida" data-i18n="status.vendida">Vendida</option>
+              </select>
+              <small class="field-error" data-error-for="estado"></small>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="actions.save">Guardar moto</button>
+              <button type="button" id="btn-limpiar" class="btn btn-outline" data-i18n="actions.clear">Limpiar</button>
+            </div>
+          </form>
+          <p class="form-note" data-i18n="management.note">Vendedor: alta/edición. Admin: también puede eliminar y restaurar el catálogo.</p>
+          <div class="admin-actions" id="admin-actions" hidden>
+            <button type="button" id="btn-restaurar" class="btn btn-danger-outline btn-sm" data-i18n="actions.resetCatalog">Restaurar catálogo inicial</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="formularios" class="section" aria-labelledby="formularios-titulo">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow" data-i18n="forms.eyebrow">Dejanos tus datos</p>
+            <h2 id="formularios-titulo" data-i18n="forms.title">Consultas y turnos</h2>
+          </div>
+          <p class="section-hint" data-i18n="forms.hint">Validamos los campos antes de guardar la consulta.</p>
+        </div>
+
+        <div class="two-columns">
+          <form id="form-consulta" class="panel form-stack" novalidate>
+            <h3 data-i18n="forms.contactTitle">Consulta general</h3>
+            <label class="field">
+              <span data-i18n="forms.name">Nombre y apellido</span>
+              <input type="text" id="consulta-nombre" name="nombre" required minlength="3" maxlength="80" data-i18n-placeholder="forms.namePlaceholder" placeholder="Nombre Apellido" />
+              <small class="field-error" data-error-for="nombre"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="forms.email">Email</span>
+              <input type="email" id="consulta-email" name="email" required maxlength="120" data-i18n-placeholder="forms.emailPlaceholder" placeholder="nombre@ejemplo.com" />
+              <small class="field-error" data-error-for="email"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="forms.message">Mensaje</span>
+              <textarea id="consulta-mensaje" name="mensaje" required minlength="10" maxlength="500" rows="4" data-i18n-placeholder="forms.messagePlaceholder" placeholder="Contanos qué moto te interesa..."></textarea>
+              <small class="field-error" data-error-for="mensaje"></small>
+            </label>
+            <button type="submit" class="btn btn-primary" data-i18n="forms.send">Enviar consulta</button>
+            <p class="success-message" id="consulta-ok" role="status" hidden data-i18n="forms.contactSuccess">¡Consulta guardada! Te vamos a responder pronto.</p>
+          </form>
+
+          <form id="form-turno" class="panel form-stack" novalidate>
+            <h3 data-i18n="forms.appointmentTitle">Solicitar turno</h3>
+            <label class="field">
+              <span data-i18n="forms.name">Nombre y apellido</span>
+              <input type="text" id="turno-nombre" name="nombre" required minlength="3" maxlength="80" />
+              <small class="field-error" data-error-for="turno-nombre"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="forms.phone">Teléfono</span>
+              <input type="tel" id="turno-telefono" name="telefono" required pattern="[0-9+\s\-]{8,20}" data-i18n-placeholder="forms.phonePlaceholder" placeholder="11 1234-5678" />
+              <small class="field-error" data-error-for="telefono"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="forms.date">Fecha</span>
+              <input type="date" id="turno-fecha" name="fecha" required />
+              <small class="field-error" data-error-for="fecha"></small>
+            </label>
+            <label class="field">
+              <span data-i18n="forms.modelInterest">Modelo de interés</span>
+              <select id="turno-modelo" name="modelo">
+                <option value="" data-i18n="forms.selectModel">Seleccioná un modelo (opcional)</option>
+              </select>
+            </label>
+            <button type="submit" class="btn btn-primary" data-i18n="forms.requestAppointment">Pedir turno</button>
+            <p class="success-message" id="turno-ok" role="status" hidden data-i18n="forms.appointmentSuccess">¡Turno solicitado! Confirmamos por teléfono.</p>
+          </form>
+        </div>
+      </section>
+
+      <section id="local" class="section section-local" aria-labelledby="local-titulo">
+        <div class="panel local-panel">
+          <div>
+            <p class="eyebrow" data-i18n="local.eyebrow">Visitá nuestro local</p>
+            <h2 id="local-titulo" data-i18n="local.title">MotoSur · Monte Grande</h2>
+            <p data-i18n="local.address">Dirección: Av. principal 1234, Monte Grande, Partido de Esteban Echeverría, Buenos Aires.</p>
+            <p data-i18n="local.hours">Horario: lunes a sábado de 10:00 a 18:00. Domingos cerrado.</p>
+          </div>
+          <div class="local-map" role="img" aria-label="Mapa esquemático del local en Monte Grande">
+            <span aria-hidden="true">📍</span>
+            <p data-i18n="local.mapHint">Reemplazá este bloque por un mapa real (Google Maps / OpenStreetMap).</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footer.text">MotoSur · Proyecto integrador · Monte Grande, Buenos Aires</p>
+      <p data-i18n="footer.storage">Datos demo guardados localmente en tu navegador.</p>
+    </div>
+  </footer>
+
+  <dialog id="auth-dialog" class="auth-dialog">
+    <form id="form-auth" class="form-stack" novalidate>
+      <div class="panel-head">
+        <h2 data-i18n="auth.title">Ingresar al sistema</h2>
+        <button type="button" id="btn-cerrar-auth" class="icon-btn" aria-label="Cerrar" data-i18n-aria="errors.close">×</button>
+      </div>
+      <p class="auth-hint" data-i18n="auth.hint">Usuarios demo: visitor / seller / admin. Contraseña: demo1234</p>
+      <label class="field">
+        <span data-i18n="auth.user">Usuario</span>
+        <input type="text" id="auth-usuario" name="usuario" required autocomplete="username" />
+        <small class="field-error" data-error-for="usuario"></small>
+      </label>
+      <label class="field">
+        <span data-i18n="auth.password">Contraseña</span>
+        <input type="password" id="auth-clave" name="clave" required autocomplete="current-password" />
+        <small class="field-error" data-error-for="clave"></small>
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-i18n="auth.submit">Ingresar</button>
+        <button type="button" id="btn-logout" class="btn btn-outline" hidden data-i18n="actions.logout">Cerrar sesión</button>
+      </div>
+      <p class="auth-demo" data-i18n="auth.demoAccounts">visitante · vendedor · admin (pass: demo1234)</p>
+    </form>
+  </dialog>
+
+  <script type="module" src="./assets/js/main.js"></script>
+</body>
+</html>
